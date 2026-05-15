@@ -1,5 +1,5 @@
 // Determine the backend API URL. In production, change PROD_BACKEND_URL to your deployed backend URL.
-const PROD_BACKEND_URL = ""; // e.g. "https://my-health-tracker-backend.onrender.com"
+const PROD_BACKEND_URL = "https://smart-health-tracker-backend.onrender.com"; // e.g. "https://my-health-tracker-backend.onrender.com"
 const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
 const BASE_URL = isLocal ? `http://${window.location.hostname}:5000` : (PROD_BACKEND_URL || window.location.origin);
 const API = `${BASE_URL}/api`;
@@ -13,10 +13,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Protect routes
-    const isAuthPage = window.location.pathname.includes("login.html") || 
-                       window.location.pathname.includes("register.html") ||
-                       window.location.pathname.includes("index.html") ||
-                       window.location.pathname.endsWith("/");
+    const isAuthPage = window.location.pathname.includes("login.html") ||
+        window.location.pathname.includes("register.html") ||
+        window.location.pathname.includes("index.html") ||
+        window.location.pathname.endsWith("/");
 
     const token = localStorage.getItem("token");
 
@@ -56,10 +56,10 @@ function logout() {
 function showToast(msg, type = "success", title = "Notification") {
     const toastEl = document.getElementById('msgToast') || document.getElementById('socketToast');
     if (!toastEl) return;
-    
+
     // reset classes
     toastEl.className = `toast align-items-center border-0 text-bg-${type}`;
-    
+
     const bodyText = document.getElementById('toastBodyText');
     if (bodyText) {
         bodyText.innerText = msg;
@@ -76,11 +76,11 @@ function showToast(msg, type = "success", title = "Notification") {
 function setupSocket() {
     try {
         socket = io(BASE_URL);
-        
+
         socket.on("connect", () => {
             console.log("Connected to real-time server");
             const userStr = localStorage.getItem("user");
-            if(userStr) {
+            if (userStr) {
                 const user = JSON.parse(userStr);
                 socket.emit("join", user.id);
             }
@@ -92,22 +92,22 @@ function setupSocket() {
             if (toastEl) {
                 document.getElementById('toastTitle').innerText = data.title;
                 document.getElementById('toastMsg').innerText = data.message;
-                
+
                 let icon = "🔔";
                 let type = "primary";
-                if(data.type === "reminder") { icon = "💧"; type = "info"; }
-                if(data.type === "achievement") { icon = "🏆"; type = "warning"; }
-                
+                if (data.type === "reminder") { icon = "💧"; type = "info"; }
+                if (data.type === "achievement") { icon = "🏆"; type = "warning"; }
+
                 document.getElementById('toastIcon').innerText = icon;
                 toastEl.className = `toast align-items-center glass-panel border-glass text-bg-${type}`;
-                
+
                 const toast = new bootstrap.Toast(toastEl);
                 toast.show();
             } else {
                 showToast(data.message, "info", data.title);
             }
         });
-    } catch(e) {
+    } catch (e) {
         console.warn("Socket.io not loaded or failed", e);
     }
 }
@@ -124,7 +124,7 @@ async function fetchAPI(endpoint, method = "GET", body = null) {
     if (body) options.body = JSON.stringify(body);
 
     const response = await fetch(`${API}${endpoint}`, options);
-    
+
     if (response.status === 401) {
         logout(); // Token expired
         throw new Error("Unauthorized");
@@ -136,9 +136,9 @@ async function fetchAPI(endpoint, method = "GET", body = null) {
 
 /* PWA SERVICE WORKER REGISTRATION */
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js')
-      .then(reg => console.log('Service Worker registered', reg))
-      .catch(err => console.log('Service Worker failed', err));
-  });
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+            .then(reg => console.log('Service Worker registered', reg))
+            .catch(err => console.log('Service Worker failed', err));
+    });
 }
