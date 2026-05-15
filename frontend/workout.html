@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workouts - Smart Health Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar glass-panel border-0 border-end border-glass rounded-0">
+            <div class="d-flex align-items-center gap-2 mb-5 px-3">
+                <i class="fa-solid fa-heart-pulse fs-3" style="color: var(--brand-primary);"></i>
+                <h4 class="mb-0 fw-bold">SmartHealth</h4>
+            </div>
+
+            <nav class="d-flex flex-column gap-2 flex-grow-1">
+                <a href="dashboard.html" class="text-decoration-none nav-link">
+                    <i class="fa-solid fa-border-all w-20px text-center"></i> Dashboard
+                </a>
+                <a href="workout.html" class="text-decoration-none nav-link active">
+                    <i class="fa-solid fa-dumbbell w-20px text-center"></i> Workouts
+                </a>
+                <a href="goals.html" class="text-decoration-none nav-link">
+                    <i class="fa-solid fa-bullseye w-20px text-center"></i> Goals
+                </a>
+                <a href="analytics.html" class="text-decoration-none nav-link">
+                    <i class="fa-solid fa-chart-pie w-20px text-center"></i> Analytics
+                </a>
+            </nav>
+
+            <div class="mt-auto border-top border-glass pt-4 d-flex flex-column gap-2">
+                <a href="profile.html" class="text-decoration-none nav-link">
+                    <i class="fa-solid fa-gear w-20px text-center"></i> Settings
+                </a>
+                <a href="#" onclick="logout()" class="text-decoration-none nav-link text-danger">
+                    <i class="fa-solid fa-arrow-right-from-bracket w-20px text-center"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content w-100 animate-fade-in">
+            <header class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">Workout Logs</h2>
+                    <p class="text-secondary mb-0">Track your exercises and burned calories.</p>
+                </div>
+                <button class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#addWorkoutModal">
+                    <i class="fa-solid fa-plus me-2"></i>Log Workout
+                </button>
+            </header>
+
+            <div class="row g-4">
+                <!-- Workout History List -->
+                <div class="col-12">
+                    <div class="glass-panel">
+                        <h5 class="fw-bold mb-4">Recent Activity</h5>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-hover table-borderless text-white align-middle" id="workoutTable">
+                                <thead class="border-bottom border-glass text-secondary">
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th>Duration</th>
+                                        <th>Intensity</th>
+                                        <th>Calories</th>
+                                        <th>Notes</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="workoutList">
+                                    <!-- Populated by JS -->
+                                    <tr><td colspan="7" class="text-center py-4">Loading workouts...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Workout Modal -->
+    <div class="modal fade" id="addWorkoutModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-panel border-0">
+                <div class="modal-header border-glass">
+                    <h5 class="modal-title fw-bold">Log New Workout</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="workoutForm" onsubmit="event.preventDefault(); saveWorkout();">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label text-secondary small">Type</label>
+                                <select id="wType" class="form-control form-select border-glass" required>
+                                    <option value="cardio">Cardio</option>
+                                    <option value="strength">Strength</option>
+                                    <option value="yoga">Yoga</option>
+                                    <option value="hiit">HIIT</option>
+                                    <option value="cycling">Cycling</option>
+                                    <option value="swimming">Swimming</option>
+                                    <option value="running">Running</option>
+                                    <option value="walking">Walking</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-secondary small">Duration (mins)</label>
+                                <input type="number" id="wDuration" class="form-control" required min="1">
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label text-secondary small">Intensity</label>
+                                <select id="wIntensity" class="form-control form-select border-glass">
+                                    <option value="low">Low</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="high">High</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-secondary small">Calories Burned (Optional)</label>
+                                <input type="number" id="wCalories" class="form-control" placeholder="Auto-calculated if blank">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label text-secondary small">Notes</label>
+                            <input type="text" id="wNotes" class="form-control" placeholder="E.g., Leg day, felt good">
+                        </div>
+
+                        <button type="submit" class="btn btn-brand w-100" id="wSaveBtn">Save Workout</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="msgToast" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="toastBodyText"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/script.js"></script>
+    <script src="js/workout.js"></script>
+</body>
+</html>
